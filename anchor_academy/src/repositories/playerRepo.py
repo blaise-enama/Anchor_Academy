@@ -54,7 +54,7 @@ class PlayerRepository:
         return player  # Return the player object with the assigned ID
 
 
-    def get_roster(self):
+    def get_roster(self) -> list[Player]:
         """
         Displays the full roster from a mysql database.
         returns a roster consisting of a list of player objects opposed to dictionaries
@@ -90,18 +90,27 @@ class PlayerRepository:
             # return cursor.fetchall() ## fetchall if player names are NOT unique 
 
 
-    def fetch_by_id(self, player_id:int):
+    def fetch_by_id(self, player_id:int) -> Player:
         """
         Locate a given player or multiple players by id
         """
 
         query = "SELECT * FROM roster WHERE player_id = %s"
 
-        rows = execute_query(self.connection, query, (player_id,), fetch = True)
-        if not rows:
-            return None
-        
-        return rows[0]
+        with self.connection.cursor() as cursor:
+            cursor.execute(query, (player_id,))
+            row = cursor.fetchone()
+
+            if row is None:
+                return None
+
+            return Player(
+            player_id=row["player_id"],
+            name=row["name"],
+            age=row["age"],
+            position=row["position"],
+            team=row["team"]
+        )
     
 
          
