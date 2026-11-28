@@ -1,5 +1,6 @@
 import argparse
 import logging
+import shlex
 from anchor_academy.src.models.player_tracker import *
 from anchor_academy.src.repositories.sessionRepo import SessionRepository
 from anchor_academy.src.repositories.playerRepo import PlayerRepository
@@ -96,12 +97,15 @@ def delete_player(args, player_service):
 
 def locate_player(args, player_service):
     try:
-        player = player_service.get_player(args.name)
+        #call the service function to locate a player with the name given in the CLI being passed as an argument
+        player = player_service.get_player_by_id(args.player_id) if args.player_id else player_service.get_player(args.name)
 
+        #if the player DNE, print a message
         if not player:
-            print(f"No player found with name '{args.name}'")
+            print(f"No player found with ID '{args.player_id}' or name '{args.name}'. Please enter a valid player ID or name.")
             return
         
+        # if found, print the player details   
         print(
             f"\nPlayer ID: {player.player_id} |"
             f"Name: {player.name} |"
@@ -253,7 +257,8 @@ def main():
 
     # ---- locate player ----
     locate_player_parser= subparsers.add_parser("find-player", help="Find a player by name")
-    locate_player_parser.add_argument("--name", type=str, required=True, help="Full name of the player")
+    locate_player_parser.add_argument("--name", type=str, required=False, help="Full name of the player")
+    locate_player_parser.add_argument("--id", dest="player_id", type=int, required=False, help="Player ID")
 
     # ---- Delete Player ----
     delete_player_parser = subparsers.add_parser("delete-player", help= "Delete a player from the roster")
