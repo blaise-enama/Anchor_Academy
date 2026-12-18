@@ -47,11 +47,10 @@ class PlayerRepository:
                 )
             self.connection.commit()
 
-            player.player_id = cursor.lastrowid  # captures generated ID
+            return cursor.lastrowid  # captures generated ID
 
         
 
-        return player  # Return the player object with the assigned ID
 
 
     def get_roster(self) -> list[Player]:

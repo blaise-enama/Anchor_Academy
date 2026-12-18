@@ -27,7 +27,7 @@ class Player:
         self.position = position
         self.team = team
 
-        self.sessions: List[Session] = [] # stores multiple Sessions objects
+        self.sessions: List[Session] = [] # stores multiple Sessions objects in a list
 
     def __repr__(self):
         return (
