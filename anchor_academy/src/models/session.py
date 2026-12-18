@@ -62,16 +62,32 @@ class Session:
     def __init__(self, 
                  session_id: Optional[int] = None,
                  player_id: Optional[int] = None,
-                 session_type: Optional[str] = None,
+                 #session_type: Optional[str] = None,
                  session_date: Optional[datetime] = None, 
                  duration_minutes: Optional[int] = None,
+                 sprint_count: Optional[int] = None,
+                 total_distance: Optional[int] = None,
+                 max_speed: Optional[float] = None,
+                 touches_left: Optional[int] = None,
+                 touches_right: Optional[int] = None,
                  
      ):
         self.session_id= session_id
         self.player_id = player_id
-        self.session_type = session_type
+        #self.session_type = session_type
         self.session_date = session_date
         self.duration_minutes = duration_minutes
+        self.sprint_count = sprint_count
+        self.total_distance = total_distance
+        self.max_speed = max_speed
+        self.touches_left = touches_left
+        self.touches_right = touches_right
+        
+        """self.session_id= session_id
+        self.player_id = player_id
+        self.session_type = session_type
+        self.session_date = session_date
+        self.duration_minutes = duration_minutes"""
         
         #initialize a list of sessions to be created to store multiple Session objects
         # think: Session.metrics = [Session(player_id=10,session_type='training', session_date=datetime(2026, 3, 22), duration=90)]
