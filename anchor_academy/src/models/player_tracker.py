@@ -1,5 +1,5 @@
 import os
-import mysql.connector
+#import mysql.connector
 import pymysql.cursors
 import csv
 import logging
@@ -240,12 +240,12 @@ class Session:
         """
         pass
 
-    def mysql_to_csv(self, conn):
+    """def mysql_to_csv(self, conn):
         #A function to pull a mysql table into a csv using mysql.connector and csv (for pandas usage/ visualization?)
-        """
+        """"""
         takes conn, an established mysql database connection, and executes a command to fetch all data from a given table
 
-        """
+        """"""
         try:
             mysql_cursor = conn.cursor()
 
@@ -274,7 +274,7 @@ class Session:
             if 'conn' in locals() and conn.is_connected():
                 mysql_cursor.close()
                 conn.close()
-
+"""
 
     def save_to_db(self, conn):
         cursor = conn.cursor()
