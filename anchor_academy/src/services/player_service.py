@@ -23,8 +23,7 @@ class PlayerService:
         returns a player object with the same parameters in the definition
         """
         print("Creating Player object...")
-        print(Player)
-        print(Player.__module__)
+
 
         #validate inputs
         if not name:
@@ -46,15 +45,16 @@ class PlayerService:
         )
                 
 
-        player = self.player_repo.add_player(player)
-        logging.info(f"Player {player.name} added to database with ID {player.player_id}")
+        playerid = self.player_repo.add_player(player)  # add the player to the repository and get the updated player object with ID
+        player.player_id = playerid  # update the player object with the generated ID
+        logging.info(f"Player {player.name} added to database with ID {playerid}")
 
-        return player       
+        return player    
     
     
     
     def get_player(self,player_name):
-        "A function that retrieves a player object by calling the locat_player function from the Repo"
+        """A function that retrieves a player object by calling the locate_player function from the Repo"""
         row = self.player_repo.locate_player(player_name)
 
         if not row:
@@ -62,12 +62,13 @@ class PlayerService:
         
 
         return Player(
-            player_id= row[0],
-            name = row[1],
-            age=row[2],
-            position=row[3],
-            team=row[4]
-        )
+            player_id=  row["player_id"] if isinstance(row, dict) else row[0], #map player_id to the first element of the row
+            name = row["name"] if isinstance(row, dict) else row[1],
+            age=row["age"] if isinstance(row, dict) else row[2],
+            position=row["position"] if isinstance(row, dict) else row[3],
+            team=row["team"] if isinstance(row, dict) else row[4]
+        ) 
+        # Returns a tuple(object) or list with the following order: (player_id, name, age, position, team)
 
     def get_player_by_id(self, player_id):
         """
@@ -86,15 +87,20 @@ class PlayerService:
             team=row["team"] if isinstance(row, dict) else row[4]
         )
 
-    def list_players(self):
+    def list_players(self)-> list[Player]:
         """
         calls get_roster from the playerRepo and turns each row into a domain player object
+        returns a list of player objects retrieved from the database via get_roster
         """
+        #Fetch the roster from the repository
+        print("Fetching player roster...")
         rows = self.player_repo.get_roster()
+        logging.info(f"Retrieved roster type: {type(rows)}")
         roster = []
 
         for r in rows:
             if isinstance(r, dict):
+                
                 pid = r.get("player_id")
                 name = r.get("name")
                 position = r.get("position")
@@ -104,6 +110,7 @@ class PlayerService:
                 # fallback tuple ordering: (id, name, position, age, team)
                 pid, name, position, age, team = r
 
+            #append the player object to the roster list
             roster.append(
                 Player(
                     player_id=pid,
@@ -128,12 +135,14 @@ class PlayerService:
         if not player_id and not name:
             raise ValueError("player_id or name must be provided")
         
-        #If just player_id is provided, locate player by ID. Otherwise, locate them by name if provided
+        #If just player_id is provided, locate player by ID in the repository. Otherwise, locate them by name if provided
         if player_id is not None:
             #row = self.fake_roster.get_by_id(player_id)
+
+            #fetch the player row (record) from the database using the player_id
             row= self.player_repo.fetch_by_id(player_id) 
             logging.info(f"Retrieved player by id: {row}")
-            print(f"Roster lookup returned: {row}")
+            print(f"Roster lookup returned: {row}") #dictionary with player_id, name, position, age, team
         else:
             row = self.player_repo.get_by_name(name)
             logging.info(f"Retrieved player by name: {row}")
@@ -163,7 +172,7 @@ class PlayerService:
         player.sessions = []
 
         for s in sessions:
-
+            # Assign values based on whether s is a dictionary or a tuple
             session = Session(
                 session_id=s["session_id"] if isinstance(s, dict) else s[0],
                 player_id=s["player_id"] if isinstance(s, dict) else s[1],
@@ -185,6 +194,8 @@ class PlayerService:
             session.add_metric(SessionMetric("touches_right", s["touches_right"] if isinstance(s, dict) else s[8], "touches"))
             
             player.sessions.append(session)
+
+
         return player
 
 
