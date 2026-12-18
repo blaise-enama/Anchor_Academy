@@ -118,20 +118,60 @@ def locate_player(args, player_service):
 
 
 def add_session(args, session_repo):
+    #call the service function to add a session with the arguments provided in the CLI
     session_service = SessionService(session_repo)
-
-    session = Session(
-        player_id=args.player_id,
-        session_date=args.session_date,
-        duration_minutes=args.duration_minutes,
-        sprint_count=args.sprint_count,
-        total_distance=args.total_distance,
-        max_speed=args.max_speed,
-        touches_left= args.left_touches,
-        touches_right= args.right_touches
+    try:
+        player_id = args.player_id
+        session_date = args.session_date
+        duration_minutes = args.duration_minutes
+        sprint_count = args.sprint_count
+        total_distance = args.total_distance
+        max_speed = args.max_speed
+        touches_left = args.touches_left
+        touches_right = args.touches_right
         
-    )
-    session_repo.add_session(session)
+        if player_id is None:
+            player_id = int(input("Player ID: "))
+        
+        if not session_date:
+            session_date = input("Session Date: ").strip()
+        
+        if not duration_minutes:
+            duration_minutes = int(input("Duration (minutes): "))
+
+        if not sprint_count:
+            sprint_count = int(input("Sprint Count: "))
+
+        if not total_distance:
+            total_distance = float(input("Total Distance (meters): "))
+
+        if not max_speed:
+            max_speed = float(input("Max Speed (km/h): "))
+
+        if not touches_left:
+            touches_left = int(input("Touches Left: "))
+
+        if not touches_right:
+            touches_right = int(input("Touches Right: "))
+
+        session_id = session_service.add_session(
+                    player_id=args.player_id,
+                    session_date=args.session_date,
+                    duration_minutes=args.duration_minutes,
+                    sprint_count=args.sprint_count,
+                    total_distance=args.total_distance, 
+                    max_speed=args.max_speed,
+                    touches_left=args.touches_left,
+                    touches_right=args.touches_right
+                )   
+
+        logging.info(f"Session {session_id} added successfully!")
+        print(f"Session {session_id} added successfully for player {args.player_id}!")
+
+    except Exception as e:
+        logging.error(f"Session date received: {args.session_date}")
+        logging.error(f"Error adding session: {e}")
+        print(f"Error adding session: {e}")
 
 def handle_add_session(args):
     conn = connect_to_database()
@@ -140,7 +180,7 @@ def handle_add_session(args):
 
     session_id = session_service.add_Session(
         player_id= args.player_id,
-        session_date=args.session_datel,
+        session_date=args.session_date,
         duration_minutes= args.duration_minutes,
         sprint_count= args.sprint_count,
         total_distance= args.total_distance, 
@@ -150,11 +190,10 @@ def handle_add_session(args):
     logging.info(f"Session {session_id} added successfully!")
 
 
-def list_sessions(args, session_repo):
+def list_sessions(args, session_service):
     """
     lists all the sessions recorded in the database
     """
-    session_service = SessionService(session_repo)
     sessions = session_service.list_sessions()
 
     if not sessions:
@@ -188,20 +227,21 @@ def build_session_report(session):
     }
 
 
-def list_player_sessions(args, player_service):
+def list_player_sessions(args, player_service)-> dict:
 
     try:
+        # Call the service function to retrieve a player object with their sessions based on the player_id or name arguments provided in the CLI
         player = player_service.get_player_with_sessions(
             player_id=args.player_id,
             name= args.name )
-        print(player)
+        print(player) #tuple with player_id, name, position, age, team, sessions
         
         # if player DNE, print a message
         if not player:
             print(f"No matching player found. Enter a valid player name or ID")
             return
         
-        #otherwise, print the name and ID, followed by age, position, and team
+        #otherwise, print the name and ID, followed by age, position, and team in a header
         print(
             f"\nPlayer: {player.name} (ID: {player.player_id})\n"
             f"Age: {player.age} | Position: {player.position} | Team: {player.team}\n"
@@ -219,8 +259,8 @@ def list_player_sessions(args, player_service):
                 f"Session ID: {report['session_id']} | "
                 f"Date: {report['date']} | "
                 f"Duration: {report['duration']} min | "
-                f"Sprints: {report['sprints']} | "
-                f"Distance: {report['distance']} m | "
+                f"Distance: {report['sprints']} m| "
+                f"Sprints: {report['distance']} | "
                 f"Max Speed: {report['max_speed']} km/h | "
                 f"Touches Left: {report['touches_left']} | "
                 f"Touches Right: {report['touches_right']} | "
@@ -269,15 +309,15 @@ def main():
 
     # ---- Add Session ----
     add_session_parser = subparsers.add_parser("add-session", help="Add a training or match session for a player")
-    add_session_parser.add_argument("--player_id", type=int, required=True)
-    add_session_parser.add_argument("--session_date", required=True,
+    add_session_parser.add_argument("--id", type=int, required=False, dest="player_id", help="Player ID")
+    add_session_parser.add_argument("--session_date", type=str, required=False,
                                     help="Date of session (YYYY-MM-DD)")
-    add_session_parser.add_argument("--duration_minutes", type=int, required=True)
-    add_session_parser.add_argument("--sprint_count", type=int, required = True)
-    add_session_parser.add_argument("--total_distance", type=float, required=True)
-    add_session_parser.add_argument("--max_speed", type=float, default=0, required=True)
-    add_session_parser.add_argument("--left_touches", type=int, default=0)
-    add_session_parser.add_argument("--right_touches", type=int, default=0)
+    add_session_parser.add_argument("--duration_minutes", type=int, required=False, help="Duration of session in minutes")
+    add_session_parser.add_argument("--sprint_count", type=int, required = False, help="Number of sprints recorded in the session")
+    add_session_parser.add_argument("--total_distance", type=float, required=False, help="Total distance covered in the session (in meters)")
+    add_session_parser.add_argument("--max_speed", type=float, default=0, required=False, help="Maximum speed achieved during the session (in km/h)")
+    add_session_parser.add_argument("--touches_left", type=int, default=0, help="Number of touches on the left side")
+    add_session_parser.add_argument("--touches_right", type=int, default=0, help="Number of touches on the right side")
     add_session_parser.set_defaults(func=handle_add_session)
 
 
@@ -332,6 +372,7 @@ def main():
         print("Running in demo mode with in-memory fake repositories.")
 
     if conn:
+        #If there's a connection to a database, use the real repositories
         player_repo = PlayerRepository(conn)
         session_repo = SessionRepository(conn)
 
@@ -346,6 +387,7 @@ def main():
     player_service = PlayerService(player_repo, session_repo)
 
     while True:
+        print("\n")
         #initialize_anchor_academy() # Initialize the Anchor Academy database and connect to it
         command = input("Anchor Academy >").strip()
         if command == "" or command == "exit":
@@ -361,19 +403,8 @@ def main():
             """if args.command == "setup":
                 initialize_anchor_academy()"""
             if args.command == "add-player":
-                logging.debug(f"Calling add_player with arguments: name={args.name}, age={args.age}, position={args.position}, team={args.team}")
+                logging.info(f"Calling add_player with arguments: name={args.name}, age={args.age}, position={args.position}, team={args.team}")
                 add_player(args, player_service)
-                """save_player = input("Player added successfully! Would you like to save the player to the database? (yes/no): ").strip().lower()
-                if save_player == "yes":
-
-                    player_id = args.player_id,
-                    name=args.name,
-                    position=args.position, 
-                    age=args.age, 
-                    team=args.team"""
-                
-                logging.info(f"Player {args.name} saved successfully with ID {args.player_id}!")
-                print(f"Player ID: {args.player_id} | Name: {args.name} | Age: {args.age} | Position: {args.position} | Team: {args.team} saved successfully!")
 
 
             elif args.command == "find-player":
@@ -390,13 +421,13 @@ def main():
                 add_session(args, session_repo)
 
             elif args.command == "list-sessions":
-                list_sessions(args, session_repo)
+                list_sessions(args, session_repo)  
 
             elif args.command == "delete-session":
                 delete_session(args, session_service)
 
             elif args.command == "player-sessions":
-                print(args)
+                print(args)  #Namespace object containing the parsed arguments from the command line (player_id= x, name= None)
                 print(f"Fetching sessions for player ID: {args.player_id} and name: {args.name}")
                 list_player_sessions(args, player_service)
                 #sessions = session_service.list_player_sessions(player_id=args.player_id, name=args.name)  
