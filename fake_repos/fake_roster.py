@@ -1,5 +1,6 @@
 from anchor_academy.src.repositories import *
 from anchor_academy.src.models.player_tracker import *
+from fake_repos.fake_sessions import FakeSessionRepo
 
 
 class FakePlayerRepo:
@@ -40,7 +41,7 @@ class FakePlayerRepo:
             for pid, p in self.players.items() 
             ]
     
-    def add_player_to_fake_repo(self, player: Player):
+    def add_player(self, player: Player):
         """
         adds a player object to the repository 
         runs SQL and stores data. 
@@ -55,23 +56,27 @@ class FakePlayerRepo:
         Simulates saving a player to the database.
         In a real implementation, this would involve executing an SQL INSERT statement.
         """
-        new_id = self.add_player_to_fake_repo(player)
+        new_id = self.add_player(player)
         return new_id
     
     def fetch_by_id(self, player_id):
+        logging.info(f"Fetching player in FakePlayerRepo dictionary by ID: {player_id}")
         p = self.players.get(player_id)
         if not p:
             return None
-        
+    
         return {"player_id": p[0], 
                 "name": p[1], 
                 "position": p[2], 
                 "age": p[3], 
                 "team": p[4]
                 }
+        
 
     def locate_player(self, name):
         for p in self.players.values():
             if p[1] == name:
                 return {"player_id": p[0], "name": p[1], "position": p[2], "age": p[3], "team": p[4]}
         return None
+
+    
