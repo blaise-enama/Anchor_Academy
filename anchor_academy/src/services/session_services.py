@@ -24,8 +24,8 @@ class SessionService:
         return self.sessionRepo.create_sessions_table()
     
     def add_session(self, player_id,session_date, duration_minutes, sprint_count, total_distance, max_speed, touches_left, touches_right):
-        session_date = datetime.strptime(session_date, "%Y-%m-%d").date()
-
+        session_date = datetime.strptime(session_date, "%Y-%m-%d") #.date()
+        logging.info(f"Session date received from service: {repr(session_date)}")
         #create a domain object
         session = Session(
         player_id=player_id,
@@ -37,7 +37,6 @@ class SessionService:
         touches_left= touches_left,
         touches_right= touches_right
         )
-
         #"engineer a new feature in the session object for dominant foot usage"
         session.dominant_foot= self.dominant_ft(session)
         
@@ -45,8 +44,25 @@ class SessionService:
         return self.sessionRepo.add_session(session)
     
     def list_sessions(self):
-        return self.sessionRepo.get_all()
-    
+        print("Listing all sessions in the database...")
+        rows = self.sessionRepo.get_all()
+        sessions = []
+        for row in rows:
+            sessions.append(
+                Session(
+                    session_id=row["session_id"] if isinstance(row, dict) else row[0],
+                    player_id=row["player_id"] if isinstance(row, dict) else row[1],
+                    session_date=row["session_date"] if isinstance(row, dict) else row[2],
+                    duration_minutes=row["duration_minutes"] if isinstance(row, dict) else row[3],
+                    sprint_count=row["sprint_count"] if isinstance(row, dict) else row[4],
+                    total_distance=row["total_distance"] if isinstance(row, dict) else row[5],
+                    max_speed=row["max_speed"] if isinstance(row, dict) else row[6],
+                    touches_left=row["touches_left"] if isinstance(row, dict) else row[7],
+                    touches_right=row["touches_right"] if isinstance(row, dict) else row[8]
+                )
+            )
+        return sessions
+
     def list_player_sessions(self, player_id=None, name=None):
         if player_id is None and name is None:
             logging.info(f"service received player_id: {player_id} and name: {name} from the repo")
